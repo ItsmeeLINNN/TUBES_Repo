@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Kompleksitas — Frekuensi Kategori Wisata</title>
+<style>
+  :root{
+    --bg:#f5f3ee; --card:#ffffff; --ink:#1d2733; --muted:#6b7280;
+    --line:#e3e0d8; --iter:#2563eb; --rec:#dc2626; --accent:#0f766e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  header h1{font-size:26px;margin:0 0 6px;letter-spacing:-.4px}
+  header p{margin:0 0 22px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        padding:20px 22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h2{font-size:16px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  select,input[type=number],input[type=text]{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink);font:inherit;font-size:14px}
+  input[type=range]{width:100%}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .quick button,button.act,button.ghost{
+    border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:6px 11px;font-size:12px;cursor:pointer;color:var(--ink)}
+  .quick button:hover,button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  button.act{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:10px 18px;font-size:14px}
+  button.act:hover{filter:brightness(1.08)}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .status{font-size:13px;background:#f0fdfa;border:1px solid #ccfbf1;color:#0f766e;
+          border-radius:8px;padding:9px 12px;margin-top:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:right}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+  tbody tr:hover{background:#faf9f6}
+  .legend{display:flex;gap:18px;font-size:13px;margin:10px 0 0}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  canvas{width:100%;height:340px;display:block}
+  .freq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{background:#eef2ff;color:#3730a3;border-radius:999px;padding:6px 12px;font-size:13px}
+  code{background:#f3f4f6;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Frekuensi Kategori Wisata — Perbandingan Algoritma Iteratif &amp; Rekursif</h1>
+  <p>Studi kasus: menghitung kemunculan kategori (<code>pantai</code>, <code>gunung</code>, <code>budaya</code>, …) pada deskripsi destinasi — Indonesia Tourism Destination Dataset.</p>
+</header>
+
+<!-- FITUR 1: antar muka utama -->
+<section class="card">
+  <h2>1 &amp; 2 &amp; 3 · Pengaturan percobaan</h2>
+  <div class="grid">
+    <div>
+      <label for="method">Algoritma yang dijalankan</label>
+      <select id="method">
+        <option value="both">Keduanya (iteratif vs rekursif)</option>
+        <option value="iter">Iteratif saja</option>
+        <option value="rec">Rekursif saja</option>
+      </select>
+    </div>
+    <div>
+      <label for="size">Ukuran input maksimum (N)</label>
+      <input type="number" id="size" min="1" max="10000" value="10000">
+      <input type="range" id="sizeRange" min="1" max="10000" value="10000">
+      <div class="quick">
+        <button type="button" data-n="1">1</button>
+        <button type="button" data-n="10">10</button>
+        <button type="button" data-n="20">20</button>
+        <button type="button" data-n="100">100</button>
+        <button type="button" data-n="1000">1000</button>
+        <button type="button" data-n="10000">10000</button>
+      </div>
+    </div>
+    <div>
+      <label for="keywords">Kata kunci kategori (pisah koma)</label>
+      <input type="text" id="keywords" value="pantai,gunung,budaya,kuliner,belanja">
+    </div>
+    <div>
+      <label for="csv">Dataset CSV (opsional)</label>
+      <input type="file" id="csv" accept=".csv,text/csv">
+      <div class="hint">Kolom bernama <code>Description</code> akan dipakai. Tanpa file, data contoh dibuat otomatis.</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="act" id="run">Jalankan Benchmark</button>
+    <button class="ghost" id="reset">Reset</button>
+    <span class="hint">Tangga ukuran: 1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000 (dibatasi N).</span>
+  </div>
+  <div class="status" id="status">Menyiapkan data contoh 10.000 deskripsi…</div>
+</section>
+
+<!-- FITUR 4: tabel -->
+<section class="card">
+  <h2>4 · Tabel perbandingan running time</h2>
+  <table>
+    <thead><tr>
+      <th>Ukuran input (N)</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th>
+      <th>Selisih (ms)</th><th>Rasio Rek/Iter</th>
+    </tr></thead>
+    <tbody id="tbody"><tr><td colspan="5" style="text-align:left;color:#6b7280">Belum ada data. Klik “Jalankan Benchmark”.</td></tr></tbody>
+  </table>
+  <div class="hint">Waktu adalah rata-rata dari 3 pengukuran memakai <code>performance.now()</code>.</div>
+  <div class="freq" id="freq"></div>
+</section>
+
+<!-- FITUR 5: grafik -->
+<section class="card">
+  <h2>5 · Visualisasi grafik running time</h2>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--iter)"></span>Iteratif</span>
+    <span><span class="dot" style="background:var(--rec)"></span>Rekursif</span>
+  </div>
+  <canvas id="chart"></canvas>
+</section>
+</div>
+
+<script src="dataset.js"></script>
+<script>
+"use strict";
+/* ---------- state ---------- */
+const state = { dataset: null, fileName: "", generated: null, results: [] };
+const LADDER = [1,10,20,50,100,200,500,1000,2000,5000,10000];
+const REPEATS = 3;
+const KI = "pantai,gunung,budaya,kuliner,belanja";
+
+/* Perpanjang deskripsi secara siklis bila jumlah asli < ukuran input yang diminta */
+function expandTo(source, n){
+  if(!source.length) return new Array(n).fill("");
+  if(source.length >= n) return source.slice(0, n);
+  const out = new Array(n);
+  for(let i=0;i<n;i++) out[i] = source[i % source.length];
+  return out;
+}
+
+/* ---------- generator data contoh (deterministik) ---------- */
+function generateDescriptions(n){
+  const parts = ["pantai","gunung","budaya","kuliner","belanja","pasir putih",
+    "sunrise","air terjun","tempe","batik","desa wisata","kota tua","hutan",
+    "danau","snorkeling","candi","kopi","sawah","pemandangan indah","murah"];
+  let seed = 12345;
+  const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
+  const out = [];
+  for(let i=0;i<n;i++){
+    const len = 8 + Math.floor(rnd()*14);
+    const arr = [];
+    for(let j=0;j<len;j++) arr.push(parts[Math.floor(rnd()*parts.length)]);
+    out.push("Destinasi " + (i+1) + ": " + arr.join(" ") + ".");
+  }
+  return out;
+}
+
+/* ---------- parser CSV sederhana ---------- */
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(quoted){
+      if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else quoted=false; }
+      else cur+=ch;
+    } else if(ch==='"') quoted=true;
+    else if(ch===','){row.push(cur);cur="";}
+    else if(ch==='\n'){row.push(cur.replace(/\r$/,''));rows.push(row);row=[];cur="";}
+    else cur+=ch;
+  }
+  if(cur.length||row.length){row.push(cur);rows.push(row);}
+  return rows;
+}
+
+/* ---------- INTI ALGORITMA ---------- */
+function countOccurrences(text, needle){
+  if(!needle) return 0;
+  let cnt=0, i=0, step=needle.length;
+  while(i <= text.length - step){
+    if(text.substr(i, step) === needle){ cnt++; i += step; }
+    else i++;
+  }
+  return cnt;
+}
+
+// Iteratif: O(N · K · L)
+function iterativeCompute(desc, kws){
+  const freq = {}; for(const k of kws) freq[k]=0;
+  for(let i=0;i<desc.length;i++){
+    const teks = desc[i].toLowerCase();
+    for(const k of kws) freq[k] += countOccurrences(teks, k);
+  }
+  return freq;
+}
+
+function mergeCounts(a,b){
+  const out={}; for(const k in a) out[k]=a[k]+(b[k]||0);
+  for(const k in b) if(!(k in out)) out[k]=b[k];
+  return out;
+}
+
+// Rekursif divide-and-conquer: T(N)=2T(N/2)+O(K·L) => O(N · K · L)
+function recursiveCompute(desc, lo, hi, kws){
+  if(lo>=hi){ const empty={}; for(const k of kws) empty[k]=0; return empty; }
+  if(hi-lo===1){
+    const teks=desc[lo].toLowerCase(), out={};
+    for(const k of kws) out[k]=countOccurrences(teks,k);
+    return out;
+  }
+  const mid=(lo+hi)>>1;
+  return mergeCounts(recursiveCompute(desc,lo,mid,kws),
+                     recursiveCompute(desc,mid,hi,kws));
+}
+
+function measure(fn, repeats){
+  let total=0;
+  for(let r=0;r<repeats;r++){
+    const t0=performance.now(); fn(); total+=performance.now()-t0;
+  }
+  return total/repeats;
+}
+
+/* ---------- jalankan benchmark ---------- */
+function runBenchmark(){
+  const method=document.getElementById("method").value;
+  const maxN=Math.max(1,Math.min(10000,Number(document.getElementById("size").value)||1));
+  const kws=document.getElementById("keywords").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  if(!kws.length){ alert("Isi minimal satu kata kunci."); return; }
+  const source=state.dataset || (state.generated ||= generateDescriptions(10000));
+  const sizes=LADDER.filter(n=>n<=maxN);
+  if(!sizes.includes(maxN)) sizes.push(maxN);
+  sizes.sort((a,b)=>a-b);
+
+  state.results=[];
+  for(const n of sizes){
+    const data=expandTo(source, n);
+    const row={n, iter:null, rec:null, freq:null};
+    if(method!=="rec") row.iter=measure(()=>{row.freq=iterativeCompute(data,kws);},REPEATS);
+    if(method!=="iter") row.rec=measure(()=>{row.freq=recursiveCompute(data,0,data.length,kws);},REPEATS);
+    state.results.push(row);
+  }
+  renderTable(method);
+  drawChart(method);
+  renderFreq(state.results[state.results.length-1].freq);
+}
+
+function renderTable(method){
+  const tb=document.getElementById("tbody"); tb.innerHTML="";
+  for(const r of state.results){
+    const tr=document.createElement("tr");
+    const diff=(r.iter!=null&&r.rec!=null)?(r.rec-r.iter):null;
+    const ratio=(r.iter>0&&r.rec!=null)?(r.rec/r.iter):null;
+    tr.innerHTML="<td>"+r.n.toLocaleString("id-ID")+"</td>"+
+      "<td>"+(r.iter!=null?r.iter.toFixed(4):"—")+"</td>"+
+      "<td>"+(r.rec!=null?r.rec.toFixed(4):"—")+"</td>"+
+      "<td>"+(diff!=null?diff.toFixed(4):"—")+"</td>"+
+      "<td>"+(ratio!=null?ratio.toFixed(2)+"×":"—")+"</td>";
+    tb.appendChild(tr);
+  }
+}
+function renderFreq(freq){
+  const box=document.getElementById("freq"); box.innerHTML="";
+  if(!freq) return;
+  const title=document.createElement("div");
+  title.className="hint"; title.textContent="Frekuensi pada ukuran terbesar:"; box.appendChild(title);
+  for(const k in freq){
+    const p=document.createElement("span"); p.className="pill";
+    p.textContent=k+": "+freq[k]; box.appendChild(p);
+  }
+}
+
+/* ---------- grafik canvas (tanpa library) ---------- */
+function drawChart(method){
+  const cv=document.getElementById("chart");
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  g.clearRect(0,0,W,H);
+  const pad={l:64,r:20,t:18,b:44};
+  const xs=state.results.map(r=>Math.log10(Math.max(1,r.n)));
+  const vals=[];
+  if(method!=="rec") vals.push(...state.results.map(r=>r.iter));
+  if(method!=="iter") vals.push(...state.results.map(r=>r.rec));
+  const yMax=Math.max(0.01,...vals)*1.08;
+  const X=v=>pad.l+(v-xs[0])/(xs[xs.length-1]-xs[0]||1)*(W-pad.l-pad.r);
+  const Y=v=>H-pad.b-(v/yMax)*(H-pad.t-pad.b);
+
+  g.strokeStyle="#e3e0d8"; g.fillStyle="#6b7280"; g.font="11px system-ui";
+  g.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+i*(H-pad.t-pad.b)/4, val=yMax*(1-i/4);
+    g.beginPath();g.moveTo(pad.l,y);g.lineTo(W-pad.r,y);g.stroke();
+    g.textAlign="right";g.fillText(val.toFixed(val<1?3:2),pad.l-8,y+4);
+  }
+  g.textAlign="center";
+  state.results.forEach((r,i)=>{
+    if(i%2===0||i===state.results.length-1)
+      g.fillText(String(r.n),X(xs[i]),H-pad.b+18);
+  });
+  g.fillText("Ukuran input (N, skala log)",W/2,H-6);
+  g.save();g.translate(14,H/2);g.rotate(-Math.PI/2);
+  g.fillText("Running time (ms)",0,0);g.restore();
+
+  function series(get,color){
+    g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2.5;
+    g.beginPath();
+    state.results.forEach((r,i)=>{
+      const x=X(xs[i]),y=Y(get(r));
+      i?g.lineTo(x,y):g.moveTo(x,y);
+    });
+    g.stroke();
+    state.results.forEach((r,i)=>{
+      g.beginPath();g.arc(X(xs[i]),Y(get(r)),3.5,0,7);g.fill();
+    });
+  }
+  if(method!=="rec") series(r=>r.iter,"#2563eb");
+  if(method!=="iter") series(r=>r.rec,"#dc2626");
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".quick button").forEach(b=>b.addEventListener("click",()=>{
+  const n=b.dataset.n;
+  document.getElementById("size").value=n;
+  document.getElementById("sizeRange").value=n;
+}));
+document.getElementById("sizeRange").addEventListener("input",e=>{
+  document.getElementById("size").value=e.target.value;
+});
+document.getElementById("csv").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const rows=parseCSV(String(rd.result));
+    const head=rows[0]||[];
+    let idx=head.findIndex(h=>/desc/i.test(h));
+    if(idx<0) idx=head.length>1?1:0;
+    const descs=rows.slice(1).map(r=>r[idx]||"");
+    state.dataset=descs; state.fileName=f.name;
+    document.getElementById("status").textContent=
+      "Dataset \""+f.name+"\" dimuat: "+descs.length.toLocaleString("id-ID")+" deskripsi (kolom: "+(head[idx]||"—")+").";
+  };
+  rd.readAsText(f);
+});
+document.getElementById("run").addEventListener("click",runBenchmark);
+document.getElementById("reset").addEventListener("click",()=>{
+  state.dataset=(window.TOURISM_DESCRIPTIONS&&window.TOURISM_DESCRIPTIONS.length)?window.TOURISM_DESCRIPTIONS:null;
+  state.results=[];
+  document.getElementById("csv").value="";
+  document.getElementById("size").value=10000;
+  document.getElementById("sizeRange").value=10000;
+  document.getElementById("keywords").value=KI;
+  document.getElementById("status").textContent=state.dataset
+    ? "Dataset asli dimuat kembali: "+state.dataset.length.toLocaleString("id-ID")+" deskripsi."
+    : "Data contoh 10.000 deskripsi siap digunakan.";
+  document.getElementById("tbody").innerHTML='<tr><td colspan="5" style="text-align:left;color:#6b7280">Belum ada data. Klik “Jalankan Benchmark”.</td></tr>';
+  document.getElementById("freq").innerHTML="";
+  drawChart("both");
+});
+window.addEventListener("resize",()=>drawChart(document.getElementById("method").value));
+state.generated=generateDescriptions(10000);
+if(window.TOURISM_DESCRIPTIONS && window.TOURISM_DESCRIPTIONS.length){
+  state.dataset=window.TOURISM_DESCRIPTIONS;
+  document.getElementById("status").textContent=
+    "Dataset asli Indonesia Tourism Destination dimuat: "+
+    state.dataset.length.toLocaleString("id-ID")+
+    " deskripsi. Untuk N > 437, deskripsi diulang secara siklis.";
+}else{
+  document.getElementById("status").textContent=
+    "Data contoh 10.000 deskripsi siap. Unggah CSV dataset untuk memakai data asli.";
+}
+drawChart("both");
+</script>
+</body>
+</html>
