@@ -4,6 +4,9 @@ Tugas Besar Mata Kuliah **Analisis Kompleksitas Algoritma** (Semester Ganjil 202
 
 **Kelompok Codometric**
 
+- Source code: https://github.com/ItsmeeLINNN/TUBES_Repo
+- Demo (GitHub Pages): https://itsmeelinnn.github.io/TUBES_Repo/
+
 | Anggota | NIM |
 |---|---|
 | Fadhlin Nauri Mahrijar | 2211102339 |
@@ -35,7 +38,7 @@ Kedua algoritma berada pada kelas **O(N·K·L) ≈ O(N)**. Iteratif lebih tepat 
 ## Cara menjalankan
 
 ### Aplikasi web
-Buka `index.html` di browser, atau aktifkan **GitHub Pages** (Settings → Pages → Deploy from branch `main` / root) lalu kunjungi tautan `https://<username>.github.io/<repo>/`.
+Buka `index.html` di browser, atau aktifkan **GitHub Pages** (Settings → Pages → Deploy from branch `main` / root) lalu kunjungi `https://itsmeelinnn.github.io/TUBES_Repo/`.
 
 Fitur aplikasi:
 1. Antar muka utama
