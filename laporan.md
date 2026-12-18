@@ -8,7 +8,7 @@
 
 ## 1. Judul Laporan
 
-**Analisis Kompleksitas Algoritma Iteratif dan Rekursif untuk Menghitung Frekuensi Kategori Wisata pada *Indonesia Tourism Destination Dataset***
+**Analisis Kompleksitas Algoritma Iteratif dan Rekursif untuk Menghitung Frekuensi Kategori Wisata pada Indonesia Tourism Destination Dataset**
 
 Judul di atas memuat masalah yang diangkat (menghitung frekuensi kategori wisata pada deskripsi destinasi) sekaligus algoritma yang dipilih (iteratif dan rekursif), sesuai ketentuan deskripsi tugas besar.
 
@@ -32,9 +32,7 @@ memuat 437 baris destinasi wisata dengan kolom antara lain `Place_Id`, `Place_Na
 `Description`, `Category`, `City`, `Price`, `Rating`, `Time_Minutes`, `Coordinate`, `Lat`, dan
 `Long`.
 
-Permasalahan yang diangkat adalah **menghitung frekuensi kemunculan kategori wisata
-(misalnya "pantai", "gunung", "budaya") di dalam teks deskripsi destinasi**, bukan sekadar
-membaca kolom `Category`. Hal ini relevan karena deskripsi bebas sering memuat beberapa
+Permasalahan yang diangkat adalah **menghitung frekuensi kemunculan kategori wisata** pada teks deskripsi destinasi (misalnya "pantai", "gunung", "budaya"), bukan sekadar membaca kolom `Category`. Hal ini relevan karena deskripsi bebas sering memuat beberapa
 kategori sekaligus, sehingga kolom kategori tunggal tidak cukup untuk menggambarkan isi
 deskripsi.
 
@@ -215,8 +213,7 @@ konsisten dengan analisis Teorema Master, sehingga kesimpulan tetap dapat diteri
 
 1. Aprabowo. (2022). *Indonesia Tourism Destination Dataset*. Kaggle.
    https://www.kaggle.com/datasets/aprabowo/indonesia-tourism-destination
-2. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2013). *Introduction to
-   Algorithms* (3rd ed.). MIT Press. — Teorema Master dan analisis *divide-and-conquer*.
+2. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. (2013). *Introduction to Algorithms (3rd ed.)*. MIT Press. — Teorema Master dan analisis *divide-and-conquer*.
 3. Munir, R. (2011). *Matematika Diskrit* (Edisi Revisi). Informatika Bandung. — Analisis
    kompleksitas algoritma iteratif dan rekursif.
 4. Sedgewick, R., & Wayne, K. (2011). *Algorithms* (4th ed.). Addison-Wesley. — Prinsip
